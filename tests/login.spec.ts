@@ -26,7 +26,7 @@ test.describe("Login", () => {
     async ({ loginPage, users, loginAssertions }) => {
       await loginPage.goto();
       await loginPage.login(users.admin.username, "");
-      await loginAssertions.expectPasswordRequired;
+      await loginAssertions.expectPasswordRequired();
     },
   );
 
