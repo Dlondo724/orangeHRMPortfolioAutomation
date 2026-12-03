@@ -1,0 +1,14 @@
+﻿{
+  "name": "playwright-orangehrm",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "npx playwright test",
+    "ui": "npx playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "typescript": "^5.0.0",
+    "dotenv": "^16.4.0",
+    "@types/node": "^20.0.0"
+  }
+}
