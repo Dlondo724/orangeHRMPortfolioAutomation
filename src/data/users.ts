@@ -1,15 +1,14 @@
-﻿function requireEnv(name: string): string {
+﻿import { Credentials } from "../types";
+
+function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
     throw new Error(`Missing required environment variable: ${name}`);
   }
   return value;
 }
-export type Credentials = {
-  username: string;
-  password: string;
-};
-export const users = {
+
+export const users: Record<string, Credentials> = {
   admin: {
     username: requireEnv("ORANGEHRM_USER"),
     password: requireEnv("ORANGEHRM_PASS"),

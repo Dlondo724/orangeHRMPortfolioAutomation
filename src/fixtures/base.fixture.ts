@@ -3,7 +3,7 @@ import { LoginPage, DashboardPage, PimPage } from "../pages";
 import { AuthFlow, EmployeeFlow } from "../flows";
 import {
   DashboardAssertions,
-  EmployeeAssertions,
+  PimAssertions,
   LoginAssertions,
 } from "../assertions";
 import { users } from "../data/users";
@@ -17,8 +17,8 @@ type Fixtures = {
     employee: EmployeeFlow;
   };
   dashboardAssertions: DashboardAssertions;
-  employeeAssertions: EmployeeAssertions;
   loginAssertions: LoginAssertions;
+  pimAssertions: PimAssertions;
   users: typeof users;
 };
 
@@ -46,8 +46,8 @@ export const test = base.extend<Fixtures>({
     await use(new DashboardAssertions(dashboardPage));
   },
 
-  employeeAssertions: async ({ pimPage }, use) => {
-    await use(new EmployeeAssertions(pimPage));
+  pimAssertions: async ({ pimPage }, use) => {
+    await use(new PimAssertions(pimPage));
   },
   loginAssertions: async ({ loginPage }, use) => {
     await use(new LoginAssertions(loginPage));

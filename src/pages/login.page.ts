@@ -9,6 +9,7 @@ export class LoginPage extends BasePage {
   readonly usernameRequired;
   readonly passwordRequired;
   readonly invalidCredentials;
+  readonly loginPageHeading;
 
   constructor(protected page: Page) {
     super(page);
@@ -33,12 +34,19 @@ export class LoginPage extends BasePage {
     this.invalidCredentials = page.getByText("Invalid credentials", {
       exact: true,
     });
+    this.loginPageHeading = page.getByRole("heading", { name: "Login" });
   }
-
-  async goto() {
+  /**
+   *async function to join with the environment base_url and go to the URL
+   */
+  async goto(): Promise<void> {
     await this.page.goto("/web/index.php/auth/login");
   }
-
+  /**
+   *async function to login to the application
+   * @param username
+   * @param password
+   */
   async login(username: string, password: string): Promise<void> {
     await this.username.fill(username);
     await this.password.fill(password);

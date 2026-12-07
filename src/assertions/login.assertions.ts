@@ -19,4 +19,8 @@ export class LoginAssertions {
   async expectInvalidCredentialsMessage(): Promise<void> {
     await expect(this.loginPage.invalidCredentials).toBeVisible();
   }
+
+  async expectLoginPageVisible(): Promise<void> {
+    await expect(this.loginPage.loginPageHeading).toBeVisible();
+  }
 }

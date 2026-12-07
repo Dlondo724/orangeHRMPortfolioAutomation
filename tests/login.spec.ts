@@ -2,7 +2,7 @@
 
 test.describe("Login", () => {
   test(
-    "TC-LOGIN-001, Valid log in",
+    "TC-LOGIN-001 Valid log in",
     { tag: ["@smoke", "@login", "@positive"] },
     async ({ flows, dashboardAssertions, users }) => {
       await flows.auth.login(users.admin);
@@ -11,7 +11,7 @@ test.describe("Login", () => {
   );
 
   test(
-    "TC-LOGIN-002, Username Required",
+    "TC-LOGIN-002 Username Required",
     { tag: ["@login", "@negative"] },
     async ({ loginPage, users, loginAssertions }) => {
       await loginPage.goto();
@@ -21,7 +21,7 @@ test.describe("Login", () => {
   );
 
   test(
-    "TC-LOGIN-003, Password Required",
+    "TC-LOGIN-003 Password Required",
     { tag: ["@login", "@negative"] },
     async ({ loginPage, users, loginAssertions }) => {
       await loginPage.goto();
@@ -31,9 +31,9 @@ test.describe("Login", () => {
   );
 
   test(
-    "TC-LOGIN-004, Both Username and Password Required",
+    "TC-LOGIN-004 Both Username and Password Required",
     { tag: ["@login", "@negative"] },
-    async ({ loginPage, users, loginAssertions }) => {
+    async ({ loginPage, loginAssertions }) => {
       await loginPage.goto();
       await loginPage.login("", "");
       await loginAssertions.expectRequiredMessageCount(2);
@@ -41,7 +41,7 @@ test.describe("Login", () => {
   );
 
   test(
-    "TC-LOGIN-005, Invalid Credentials",
+    "TC-LOGIN-005 Invalid Credentials",
     { tag: ["@login", "@negative"] },
     async ({ flows, users, loginAssertions }) => {
       await flows.auth.login(users.invalidUser);

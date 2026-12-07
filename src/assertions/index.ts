@@ -1,3 +1,3 @@
 ﻿export * from "./dashboard.assertions";
-export * from "./employee.assertions";
+export * from "./pim.assertions";
 export * from "./login.assertions";
