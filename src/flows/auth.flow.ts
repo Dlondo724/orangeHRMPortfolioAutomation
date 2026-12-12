@@ -12,4 +12,5 @@ export class AuthFlow {
     await this.loginPage.goto();
     await this.loginPage.login(user.username, user.password);
   }
+
 }

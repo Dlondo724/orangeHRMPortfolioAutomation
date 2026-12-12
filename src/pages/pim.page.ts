@@ -1,12 +1,30 @@
-﻿import { Page } from "@playwright/test";
+﻿import { Page, Locator } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { EmployeeName, EmployeeSearchCriteria } from "../types";
 
 export class PimPage extends BasePage {
   readonly addEmployeeLink;
   readonly firstName;
   readonly lastName;
-  readonly saveBtn;
+  readonly employeeId;
+  readonly addEmployeesSaveBtn;
   readonly pimHeading;
+  readonly empListFirstName;
+  readonly empListLastName;
+  readonly empListEmployeeId;
+  readonly empListSearchEmpId;
+  readonly empListSearchButton;
+  readonly empListSearchEmpName;
+  readonly empListEmployeeTableRow;
+  readonly personalDetailsSaveBtn;
+  readonly noRecordsFound;
+  readonly empListEmployeeCheckbox;
+  readonly empListDeleteSelectedBtn;
+  readonly deleteDialog;
+  readonly confirmDeleteBtn;
+  readonly cancelDeleteBtn;
+  //readonly requiredMessages;
+  readonly lastnameRequired;
 
   constructor(protected page: Page) {
     super(page);
@@ -14,19 +32,173 @@ export class PimPage extends BasePage {
 
     this.firstName = page.getByPlaceholder("First Name");
     this.lastName = page.getByPlaceholder("Last Name");
+    this.employeeId = page
+      .locator(".oxd-input-group")
+      .filter({ hasText: "Employee Id" })
+      .locator("input");
 
-    this.saveBtn = page.getByRole("button", { name: "Save" });
+    this.addEmployeesSaveBtn = page.getByRole("button", { name: "Save" });
 
     this.pimHeading = page.getByRole("heading", { name: "PIM" });
+    this.empListFirstName = page.getByRole("textbox", { name: "First Name" });
+    this.empListLastName = page.getByRole("textbox", { name: "Last Name" });
+    this.empListEmployeeId = page
+      .locator(".oxd-input-group")
+      .filter({ hasText: "Employee Id" })
+      .locator("input");
+    this.empListSearchEmpId = page
+      .locator(".oxd-input-group")
+      .filter({ hasText: "Employee Id" })
+      .locator("input");
+    this.empListSearchButton = page.getByRole("button", { name: "Search" });
+    this.empListSearchEmpName = page
+      .locator(".oxd-input-group")
+      .filter({ hasText: "Employee Name" })
+      .locator("input");
+    this.empListEmployeeTableRow = page
+      .locator(".oxd-table-card")
+      .locator(".oxd-table-row");
+
+    this.personalDetailsSaveBtn = page
+      .locator("form")
+      .filter({ has: page.getByPlaceholder("Last Name") })
+      .getByRole("button", { name: "Save", exact: true });
+
+    this.noRecordsFound = page
+      .locator(".oxd-text--span")
+      .filter({ hasText: "No Records Found" });
+
+    this.empListEmployeeCheckbox = this.empListEmployeeTableRow.locator(
+      ".oxd-checkbox-wrapper label",
+    );
+
+    this.empListDeleteSelectedBtn = page.getByRole("button", {
+      name: "Delete Selected",
+    });
+
+    this.deleteDialog = page.getByRole("dialog");
+
+    this.confirmDeleteBtn = this.deleteDialog.getByRole("button", {
+      name: "Yes, Delete",
+    });
+
+    this.cancelDeleteBtn = this.deleteDialog.getByRole("button", {
+      name: "No, Cancel",
+    });
+    /*
+    this.requiredMessages = page
+      .locator("span")
+      .filter({ hasText: "Required" });*/
+    this.lastnameRequired = page
+      .locator(".oxd-input-group")
+      .filter({ has: this.page.getByRole("textbox", { name: "lastName" }) })
+      .locator(".oxd-input-group__message");
   }
 
-  async openAddEmployee() {
+  /**
+   *
+   */
+  async clickLinkAddEmployee() {
     await this.addEmployeeLink.click();
   }
 
-  async addEmployee(first: string, last: string) {
-    await this.firstName.fill(first);
-    await this.lastName.fill(last);
-    await this.saveBtn.click();
+  /**
+   *
+   * @param employeeName
+   * @param empId
+   */
+  async addEmployee(employeeName: EmployeeName, empId: string) {
+    await this.firstName.fill(employeeName.firstName);
+    await this.lastName.fill(employeeName.lastName);
+    await this.employeeId.fill(empId);
+    await this.addEmployeesSaveBtn.click();
+    await this.page.waitForURL(/\/pim\/viewPersonalDetails\/empNumber\/\d+/, {
+      waitUntil: "commit",
+      timeout: 15000,
+    });
+    await this.getEmployeeHeading(employeeName).waitFor({
+      state: "visible",
+      timeout: 15000,
+    });
+  }
+  /**
+   *
+   * @param employeeName
+   * @returns
+   */
+  getEmployeeHeading(employeeName: EmployeeName): Locator {
+    return this.page.getByRole("heading", {
+      name: `${employeeName.firstName} ${employeeName.lastName}`,
+      exact: true,
+    });
+  }
+
+  async searchEmployee(criteria: EmployeeSearchCriteria): Promise<void> {
+    if (criteria.employeeId !== undefined) {
+      await this.empListEmployeeId.fill(criteria.employeeId);
+    }
+
+    if (criteria.employeeName !== undefined) {
+      await this.empListSearchEmpName.fill(criteria.employeeName);
+    }
+
+    await this.empListSearchButton.click();
+  }
+
+  getEmployeeResultCell(index: number): Locator {
+    return this.empListEmployeeTableRow.getByRole("cell").nth(index);
+  }
+
+  getEmployeeIdCell(): Locator {
+    return this.getEmployeeResultCell(1);
+  }
+
+  getEmployeeFirstNameCell(): Locator {
+    return this.getEmployeeResultCell(2);
+  }
+
+  getEmployeeLastNameCell(): Locator {
+    return this.getEmployeeResultCell(3);
+  }
+
+  async navigateToEmployeeList(): Promise<void> {
+    const startTime = Date.now();
+
+    // Start listening before navigation.
+    const responsePromise = this.page.waitForResponse(
+      (response) => {
+        const url = new URL(response.url());
+
+        return (
+          url.pathname.endsWith("/api/v2/pim/employees") &&
+          !url.searchParams.has("employeeId") &&
+          response.status() === 200
+        );
+      },
+      { timeout: 15000 },
+    );
+
+    await this.navigateTo("PIM");
+
+    const response = await responsePromise;
+
+    // Wait until the response body has finished.
+    await response.finished();
+
+    await this.empListEmployeeId.waitFor({
+      state: "visible",
+      timeout: 15000,
+    });
+  }
+
+  async updateEmployeeLastName(lastName: string): Promise<void> {
+    await this.empListLastName.fill(lastName);
+    await this.personalDetailsSaveBtn.click();
+  }
+
+  async deleteEmployee(): Promise<void> {
+    await this.empListEmployeeCheckbox.click();
+    await this.empListDeleteSelectedBtn.click();
+    await this.confirmDeleteBtn.click();
   }
 }

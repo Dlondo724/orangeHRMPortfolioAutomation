@@ -1,11 +1,12 @@
-﻿import { PimPage } from '../pages';
+﻿import { PimPage } from "../pages";
+import { EmployeeName } from "../types";
 
 export class EmployeeFlow {
   constructor(private pimPage: PimPage) {}
 
-  async addEmployee(first: string, last: string) {
+  async addEmployee(employee: EmployeeName, empId: string) {
     await this.pimPage.navigateTo("PIM");
-    await this.pimPage.openAddEmployee();
-    await this.pimPage.addEmployee(first, last);
+    await this.pimPage.clickLinkAddEmployee();
+    await this.pimPage.addEmployee(employee, empId);
   }
 }
