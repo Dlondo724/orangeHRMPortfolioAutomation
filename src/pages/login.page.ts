@@ -52,4 +52,10 @@ export class LoginPage extends BasePage {
     await this.password.fill(password);
     await this.loginBtn.click();
   }
+
+  async waitForDashboard(): Promise<void> {
+    await this.page.waitForURL(/\/web\/index\.php\/dashboard\/index/, {
+      timeout: 15000,
+    });
+  }
 }

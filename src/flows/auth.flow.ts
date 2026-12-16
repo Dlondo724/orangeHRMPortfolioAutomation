@@ -11,6 +11,6 @@ export class AuthFlow {
   async login(user: Credentials): Promise<void> {
     await this.loginPage.goto();
     await this.loginPage.login(user.username, user.password);
+    await this.loginPage.waitForDashboard();
   }
-
 }

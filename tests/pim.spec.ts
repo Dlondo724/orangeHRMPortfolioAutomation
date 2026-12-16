@@ -118,4 +118,23 @@ test.describe("PIM", () => {
       await pimAssertions.expectNoSearchResults();
     },
   );
+  test(
+    "TC-PIM-008 Returns Error Message wehn missing required full name part",
+    { tag: ["@pim", "@negative"] },
+    async ({ flows, pimAssertions, users, pimPage }) => {
+      test.setTimeout(60000);
+
+      const employeeId = generateEmployeeId();
+      const employeeName = generateUniqueName();
+      await flows.auth.login(users.admin);
+      await pimPage.navigateTo("PIM");
+      await pimPage.clickLinkAddEmployee();
+      await pimPage.fillEmployeeForm(
+        { firstName: employeeName.firstName },
+        employeeId,
+      );
+      await pimPage.submitEmployeeForm();
+      await pimAssertions.expectLastNameRequired();
+    },
+  );
 });

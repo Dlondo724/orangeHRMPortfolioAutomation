@@ -23,8 +23,8 @@ export class PimPage extends BasePage {
   readonly deleteDialog;
   readonly confirmDeleteBtn;
   readonly cancelDeleteBtn;
-  //readonly requiredMessages;
   readonly lastnameRequired;
+  readonly requiredMessages;
 
   constructor(protected page: Page) {
     super(page);
@@ -85,25 +85,25 @@ export class PimPage extends BasePage {
     this.cancelDeleteBtn = this.deleteDialog.getByRole("button", {
       name: "No, Cancel",
     });
-    /*
+
     this.requiredMessages = page
       .locator("span")
-      .filter({ hasText: "Required" });*/
+      .filter({ hasText: "Required" });
     this.lastnameRequired = page
       .locator(".oxd-input-group")
-      .filter({ has: this.page.getByRole("textbox", { name: "lastName" }) })
-      .locator(".oxd-input-group__message");
+      .filter({ has: this.page.getByRole("textbox", { name: "Last Name" }) })
+      .getByText("Required");
   }
 
   /**
-   *
+   * clicks on the link to add an employee
    */
   async clickLinkAddEmployee() {
     await this.addEmployeeLink.click();
   }
 
   /**
-   *
+   *adds the employee
    * @param employeeName
    * @param empId
    */
@@ -121,10 +121,11 @@ export class PimPage extends BasePage {
       timeout: 15000,
     });
   }
+
   /**
-   *
+   * returns the employee heading First Name Last Name
    * @param employeeName
-   * @returns
+   * @returns the employee heading
    */
   getEmployeeHeading(employeeName: EmployeeName): Locator {
     return this.page.getByRole("heading", {
@@ -133,6 +134,10 @@ export class PimPage extends BasePage {
     });
   }
 
+  /**
+   * searches for the employee
+   * @param criteria
+   */
   async searchEmployee(criteria: EmployeeSearchCriteria): Promise<void> {
     if (criteria.employeeId !== undefined) {
       await this.empListEmployeeId.fill(criteria.employeeId);
@@ -145,22 +150,42 @@ export class PimPage extends BasePage {
     await this.empListSearchButton.click();
   }
 
+  /**
+   * gets the data from the indexed cell from the employee list tab
+   * @param index
+   * @returns
+   */
   getEmployeeResultCell(index: number): Locator {
     return this.empListEmployeeTableRow.getByRole("cell").nth(index);
   }
 
+  /**
+   * Gets the employee id from the cell
+   * @returns
+   */
   getEmployeeIdCell(): Locator {
     return this.getEmployeeResultCell(1);
   }
 
+  /**
+   *
+   * @returns gets the employee first name
+   */
   getEmployeeFirstNameCell(): Locator {
     return this.getEmployeeResultCell(2);
   }
 
+  /**
+   * gets the employee last name
+   * @returns
+   */
   getEmployeeLastNameCell(): Locator {
     return this.getEmployeeResultCell(3);
   }
 
+  /**
+   * Goes to the Employee list/search page
+   */
   async navigateToEmployeeList(): Promise<void> {
     const startTime = Date.now();
 
@@ -191,14 +216,48 @@ export class PimPage extends BasePage {
     });
   }
 
+  /**
+   * enters data in the Employee last name on the personal details section
+   * @param lastName
+   */
   async updateEmployeeLastName(lastName: string): Promise<void> {
     await this.empListLastName.fill(lastName);
     await this.personalDetailsSaveBtn.click();
   }
 
+  /**
+   * deletes an employee
+   */
   async deleteEmployee(): Promise<void> {
     await this.empListEmployeeCheckbox.click();
     await this.empListDeleteSelectedBtn.click();
     await this.confirmDeleteBtn.click();
+  }
+
+  /**
+   * fills the data on the new employee form the first or last name can be undefined in the method
+   * @param employeeName
+   * @param empId
+   */
+  async fillEmployeeForm(
+    employeeName: Partial<EmployeeName>,
+    empId: string,
+  ): Promise<void> {
+    if (employeeName.firstName !== undefined) {
+      await this.firstName.fill(employeeName.firstName);
+    }
+
+    if (employeeName.lastName !== undefined) {
+      await this.lastName.fill(employeeName.lastName);
+    }
+
+    await this.employeeId.fill(empId);
+  }
+
+  /**
+   * clicks on the save button on the add employee section
+   */
+  async submitEmployeeForm(): Promise<void> {
+    await this.addEmployeesSaveBtn.click();
   }
 }

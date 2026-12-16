@@ -7,6 +7,7 @@ import {
   LoginAssertions,
 } from "../assertions";
 import { users } from "../data/users";
+import { EmployeeApi, ApiAuthentication } from "../api";
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -20,6 +21,8 @@ type Fixtures = {
   loginAssertions: LoginAssertions;
   pimAssertions: PimAssertions;
   users: typeof users;
+  employeeApi: EmployeeApi;
+  apiAuthentication: ApiAuthentication;
 };
 
 export const test = base.extend<Fixtures>({
@@ -55,6 +58,12 @@ export const test = base.extend<Fixtures>({
 
   users: async ({}, use) => {
     await use(users);
+  },
+  employeeApi: async ({ page }, use) => {
+    await use(new EmployeeApi(page.request));
+  },
+  apiAuthentication: async ({ page }, use) => {
+    await use(new ApiAuthentication(page.request));
   },
 });
 

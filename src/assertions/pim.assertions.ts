@@ -30,6 +30,13 @@ export class PimAssertions {
     );
     await expect(this.pimPage.empListEmployeeId).toHaveValue(empId);
   }
+
+  /**
+   * verifies the return of an employee search row
+   * @param numberReturned
+   * @param employeeName
+   * @param employeeId
+   */
   async expectSearchResults(
     numberReturned: number,
     employeeName: EmployeeName,
@@ -51,14 +58,26 @@ export class PimAssertions {
     );
   }
 
+  /**
+   * Verify the value of the lastname text box on the PIM Personal Details
+   * @param lastName
+   */
   async expectEmpListLastName(lastName: string) {
     await expect(this.pimPage.empListLastName).toHaveValue(lastName);
   }
 
+  /**
+   * verify the 0 search results for a PIM employee search
+   */
   async expectNoSearchResults(): Promise<void> {
-  await expect(this.pimPage.noRecordsFound).toBeVisible();
+    await expect(this.pimPage.noRecordsFound).toBeVisible();
+    await expect(this.pimPage.empListEmployeeTableRow).toHaveCount(0);
+  }
 
-  await expect(this.pimPage.empListEmployeeTableRow)
-    .toHaveCount(0);
-}
+  /**
+   * verify the last name required message when trying to add an employee with no last name
+   */
+  async expectLastNameRequired(): Promise<void> {
+    await expect(this.pimPage.lastnameRequired).toBeVisible();
+  }
 }
