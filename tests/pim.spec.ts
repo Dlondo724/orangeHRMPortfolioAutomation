@@ -88,6 +88,8 @@ test.describe("PIM", () => {
       };
       await flows.auth.login(users.admin);
       await flows.employee.addEmployee(employeeName, employeeId);
+      // Verify the original employee data has loaded.
+      await pimAssertions.expectEmpListLastName(employeeName.lastName);
       await pimPage.updateEmployeeLastName(updateLastName);
       await pimAssertions.expectEmpListLastName(updateLastName);
       await pimPage.navigateToEmployeeList();
