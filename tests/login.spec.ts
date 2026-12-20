@@ -43,8 +43,12 @@ test.describe("Login", () => {
   test(
     "TC-LOGIN-005 Invalid Credentials",
     { tag: ["@login", "@negative"] },
-    async ({ flows, users, loginAssertions }) => {
-      await flows.auth.login(users.invalidUser);
+    async ({ loginPage, users, loginAssertions }) => {
+      await loginPage.goto();
+      await loginPage.login(
+        users.invalidUser.username,
+        users.invalidUser.password,
+      );
       await loginAssertions.expectInvalidCredentialsMessage();
     },
   );
