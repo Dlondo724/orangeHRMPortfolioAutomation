@@ -145,6 +145,8 @@ export class PimPage extends BasePage {
 
     if (criteria.employeeName !== undefined) {
       await this.empListSearchEmpName.fill(criteria.employeeName);
+      await this.empListSearchEmpName.press("ArrowDown");
+      await this.empListSearchEmpName.press("Enter");
     }
 
     await this.empListSearchButton.click();
